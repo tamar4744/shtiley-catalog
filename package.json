@@ -1,0 +1,7 @@
+{
+  "name": "shtiley-catalog",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node generate.mjs" },
+  "dependencies": { "playwright-core": "^1.55.0" }
+}

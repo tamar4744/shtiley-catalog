@@ -1,0 +1,50 @@
+name: daily catalogue
+
+on:
+  schedule:
+    - cron: "0 0 * * *"          # 00:00 UTC, 02:00 or 03:00 in Israel
+  workflow_dispatch:             # "Run workflow" button, for a manual update
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write                 # only used to keep the schedule alive (see the last step)
+
+concurrency:
+  group: catalogue
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: pictures-${{ github.run_id }}
+          restore-keys: pictures-
+      - run: node generate.mjs
+        env:
+          PUBLIC_BASE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+      # GitHub switches a schedule off after 60 days without changes in the repository.
+      - name: keep the schedule on
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/daily.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

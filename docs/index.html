@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>שתילי אריה · חיבור לקטלוג המעודכן</title>
+<style>
+  body{margin:0;background:#fff;color:#1f2233;font:17px/1.7 Arial,"Noto Sans Hebrew",sans-serif}
+  main{max-width:780px;margin:0 auto;padding:40px 22px 70px}
+  h1{color:#292d68;font-size:30px;line-height:1.25;margin:0 0 6px}
+  h2{color:#292d68;font-size:21px;margin:34px 0 10px;break-after:avoid}
+  code,pre{font-family:Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+  code{background:#f0f1f7;border-radius:5px;padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
+  pre{background:#f0f1f7;border-radius:10px;padding:14px 16px;overflow-x:auto;text-align:left;font-size:13px;line-height:1.6;break-inside:avoid}
+  pre code{background:none;padding:0}
+  table{border-collapse:collapse;width:100%;font-size:15px;break-inside:avoid}
+  td,th{border-bottom:1px solid #dcdee9;padding:9px 6px;text-align:right;vertical-align:top}
+  .url{display:block;background:#292d68;color:#fff;border-radius:10px;padding:14px 16px;direction:ltr;text-align:left;font:14px/1.5 Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .url a{color:#fff}
+  @media print{main{padding:0}pre{white-space:pre-wrap;overflow-wrap:anywhere}@page{size:A4;margin:16mm}}
+</style>
+</head>
+<body>
+<main>
+<h1>חיבור לקטלוג המעודכן של שתילי אריה</h1>
+<p>מסמך למפתחים של המערכת המתחברת. הקטלוג הוא קובץ PDF מעוצב של כל המוצרים שפורסמו באתר, והוא נבנה מחדש פעם ביום.</p>
+
+<h2>1. הכתובת הקבועה של הקטלוג</h2>
+<span class="url"><a href="__BASE__/shtiley-catalog.pdf">__BASE__/shtiley-catalog.pdf</a></span>
+<p>הכתובת לא משתנה. מאחוריה נמצאת תמיד הגרסה העדכנית ביותר.</p>
+
+<table>
+<tr><th>פרוטוקול</th><td>HTTPS, בקשת <code>GET</code> רגילה</td></tr>
+<tr><th>הרשאה</th><td>אין. לא נדרשים משתמש, סיסמה או מפתח</td></tr>
+<tr><th>סוג התוכן</th><td><code>application/pdf</code></td></tr>
+<tr><th>עדכון</th><td>פעם ביום, בלילה (בסביבות 02:00 עד 04:00 שעון ישראל)</td></tr>
+<tr><th>גודל</th><td>כ-20 עד 25 מגה בייט (בדצמבר 2026: 240 עמודים, כ-1,570 מוצרים)</td></tr>
+</table>
+
+<h2>2. קובץ מצב: האם יש גרסה חדשה</h2>
+<span class="url"><a href="__BASE__/catalog.json">__BASE__/catalog.json</a></span>
+<p>קובץ קטן שכדאי לקרוא לפני שמורידים את הקטלוג.</p>
+<pre><code>{
+  "updatedAt": "2026-01-01T00:14:22.000Z",
+  "products": 1574,
+  "pages": 240,
+  "sizeBytes": 22384106,
+  "sha256": "9f2c…",
+  "file": "shtiley-catalog.pdf"
+}</code></pre>
+<table>
+<tr><th>updatedAt</th><td>מתי נבנה הקטלוג (UTC)</td></tr>
+<tr><th>products</th><td>מספר המוצרים בקטלוג</td></tr>
+<tr><th>pages</th><td>מספר העמודים, כולל השער</td></tr>
+<tr><th>sizeBytes</th><td>גודל הקובץ בבתים</td></tr>
+<tr><th>sha256</th><td>חתימה של הקובץ. אם לא השתנתה, אין צורך להוריד שוב</td></tr>
+</table>
+
+<h2>3. סדר פעולות מומלץ</h2>
+<ol>
+<li>פעם ביום, ב-06:00 שעון ישראל, לקרוא את <code>catalog.json</code>.</li>
+<li>להשוות את <code>sha256</code> לערך שנשמר בפעם הקודמת.</li>
+<li>אם השתנה, להוריד את ה-PDF, לבדוק שהגודל והחתימה תואמים, ורק אז להחליף את הקובץ הקיים אצלכם.</li>
+<li>אם ההורדה נכשלה, להשאיר את הקובץ הקודם ולנסות שוב אחרי שעה.</li>
+</ol>
+<p>השרת שומר עותק במטמון עד 10 דקות. כדי לעקוף אותו אפשר להוסיף לכתובת פרמטר משתנה, למשל <code>?t=1700000000</code>.</p>
+
+<h2>4. דוגמאות קוד</h2>
+<p>דוגמה בשורת פקודה</p>
+<pre><code>curl -fsSL "__BASE__/catalog.json"
+curl -fsSL -o shtiley-catalog.pdf "__BASE__/shtiley-catalog.pdf"</code></pre>
+<p>דוגמה ב-PHP</p>
+<pre><code>$base = "__BASE__";
+$meta = json_decode(file_get_contents("$base/catalog.json"), true);
+if ($meta["sha256"] !== @file_get_contents("catalog.sha256")) {
+    copy("$base/shtiley-catalog.pdf", "catalog.tmp");
+    if (hash_file("sha256", "catalog.tmp") === $meta["sha256"]) {
+        rename("catalog.tmp", "shtiley-catalog.pdf");
+        file_put_contents("catalog.sha256", $meta["sha256"]);
+    }
+}</code></pre>
+<p>דוגמה ב-Python</p>
+<pre><code>import hashlib, json, pathlib, urllib.request
+
+BASE = "__BASE__"
+meta = json.load(urllib.request.urlopen(f"{BASE}/catalog.json"))
+stamp = pathlib.Path("catalog.sha256")
+if not stamp.exists() or stamp.read_text() != meta["sha256"]:
+    data = urllib.request.urlopen(f"{BASE}/shtiley-catalog.pdf").read()
+    if hashlib.sha256(data).hexdigest() == meta["sha256"]:
+        pathlib.Path("shtiley-catalog.pdf").write_bytes(data)
+        stamp.write_text(meta["sha256"])</code></pre>
+
+<h2>5. תקלות</h2>
+<table>
+<tr><th>הבנייה היומית נכשלה</th><td>הקטלוג הקודם נשאר באוויר. לא מתפרסם קובץ חלקי</td></tr>
+<tr><th><code>updatedAt</code> ישן מ-48 שעות</th><td>לדווח למי שמסר לכם את המסמך</td></tr>
+<tr><th>שגיאה 404</th><td>לוודא שהכתובת הועתקה במלואה</td></tr>
+<tr><th>שינוי במוצר שלא מופיע</th><td>שינויים באתר נכנסים לקטלוג בעדכון של הלילה הבא</td></tr>
+</table>
+</main>
+</body>
+</html>
